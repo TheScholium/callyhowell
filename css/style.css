@@ -33,3 +33,8 @@ a{color:#ddbd5e;text-decoration:none}a:hover{color:#ecd07e}
 .node.lit{border-color:#ddbd5e;background:#c4a24d;box-shadow:0 0 14px rgba(221,189,94,.7)}
 @media (max-width:760px){.spine,.paint{left:44px}.ev,.ev.l,.ev.r{width:auto;margin-left:88px;margin-right:0;text-align:left;align-items:flex-start}.ev.l .node,.ev.r .node{left:-70px;right:auto}#gal-ui p,.gal-intro{display:none}}
 @keyframes cue{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(6px);opacity:1}}
+.card.dock-r{left:auto;right:clamp(16px,2vw,28px);top:110px;width:300px}
+.card.dock-l{left:clamp(20px,4vw,40px);top:340px}
+@media (max-width:760px){.card.dock-r,.card.dock-l{left:12px;right:12px;top:auto;bottom:12px;width:auto;max-width:none;max-height:52%;overflow:auto}}
+#moon-chips{display:flex;flex-wrap:wrap;gap:8px}
+@media (max-width:760px){#moon-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-20px;padding-right:20px}#moon-chips::-webkit-scrollbar{display:none}#moon-chips .chip{flex:none}}

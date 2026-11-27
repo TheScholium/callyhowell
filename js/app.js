@@ -73,9 +73,9 @@ const MOONS = [
     points: ['LaTeX for coursework and lab writing', 'An offline TeX renderer inside Mathdown', 'Istari: book typography for Obsidian'] },
   { name: 'Teaching', kind: 'people', type: 'titan', col: [232, 184, 120], r: 12, fx: .88, fy: .5,
     points: ['Teaching assistant and studio lead, PHYS 118 and 119', 'Instructed and mentored 45 students', 'Rock climbing instructor, YMCA Camp Seafarer'] },
-  { name: 'Lab practice', kind: 'bench', type: 'mars', col: [208, 86, 58], r: 8, fx: .14, fy: .56,
+  { name: 'Lab practice', kind: 'bench', type: 'mars', col: [208, 86, 58], r: 8, fx: .55, fy: .3,
     points: ['Laboratory prep, Morehead Chemistry Laboratories', 'Independent microbiology research on Aspergillus niger'] },
-  { name: 'Writing and design', kind: 'communication', type: 'triton', col: [224, 184, 176], r: 10, fx: .34, fy: .52,
+  { name: 'Writing and design', kind: 'communication', type: 'triton', col: [224, 184, 176], r: 10, fx: .6, fy: .55,
     points: ['Documentation and long-form essays for every project', 'A design system: Istari', 'Science communication'] },
 ];
 /* Scroll script, in screen heights after the scene pins: */
@@ -144,7 +144,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 
 class App {
   constructor() {
-    this.state = { sel: null, pinned: false, cx: 0, cy: 0, cw: 1200, moon: null, mPinned: false, mx: 0, my: 0, mw: 1200 };
+    this.state = { sel: null, moon: null };
     const r = rng(42), cols = [[170, 150, 255], [120, 170, 255], [255, 150, 200], [255, 222, 190], [235, 225, 200]];
     this.gas = [];
     for (let i = 0; i < 2200; i++) { const d = .05 + .95 * Math.pow(r(), .8); this.gas.push({ d, arm: i % 3, gs: (r() + r() + r() - 1.5) * .55, c: cols[i % 5 === 4 ? 3 : Math.floor(r() * 3)], a: .1 + .32 * r(), k: r() }); }
@@ -160,7 +160,6 @@ class App {
     this.build();
     this.cv.addEventListener('mousemove', (e) => this.pointer(e, false));
     this.cv.addEventListener('click', (e) => this.pointer(e, true));
-    this.track.addEventListener('mouseleave', () => { const st = this.state; if ((st.sel !== null && !st.pinned) || (st.moon !== null && !st.mPinned)) this.setState({ sel: st.pinned ? st.sel : null, moon: st.mPinned ? st.moon : null }); });
     const loop = (ms) => { const t = ms / 1000; this.scene(t); this.drawRocket(t); this.drawCliffs(this.botCv, 'botSc', 11, .6, t); requestAnimationFrame(loop); };
     requestAnimationFrame(loop);
   }
@@ -168,8 +167,8 @@ class App {
     const chip = (list, i, name, tint, round, kind) => {
       const b = document.createElement('button'); b.className = 'chip'; b.type = 'button';
       b.innerHTML = '<i aria-hidden="true" style="width:' + (round ? 8 : 7) + 'px;height:' + (round ? 8 : 7) + 'px;' + (round ? 'border-radius:50%;' : '') + 'background:' + tint + '"></i>' + esc(name);
-      const pick = (pin) => kind === 'moon' ? this.chooseMoon(i, pin) : this.choose(i, pin);
-      b.addEventListener('mouseenter', () => pick(false)); b.addEventListener('focus', () => pick(false)); b.addEventListener('click', () => pick(true));
+      const pick = () => kind === 'moon' ? this.chooseMoon(i) : this.choose(i);
+      b.addEventListener('mouseenter', pick); b.addEventListener('focus', pick); b.addEventListener('click', pick);
       b.dataset.kind = kind; b.dataset.i = i; list.appendChild(b);
     };
     PROJECTS.forEach((p, i) => chip($(p.nova ? 'novae' : 'clusters'), i, p.name, rgba(p.col, 1), false, 'proj'));
@@ -183,25 +182,25 @@ class App {
   stickyH() { return this.pin.offsetHeight || window.innerHeight || 900; }
   onScreen(el) { if (!el) return false; const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < (window.innerHeight || 900); }
   scrolled() { return clamp(-this.track.getBoundingClientRect().top / this.stickyH(), 0, PH.end); }
-  choose(i, pin) { const h = this.hits.find((x) => x.i === i), cw = this.cv ? this.cv.clientWidth : 1200; this.setState({ sel: i, pinned: pin || (this.state.pinned && this.state.sel === i), cx: h ? h.x : cw / 2, cy: h ? h.y : 200, cw }); }
-  chooseMoon(i, pin) { const h = this.mhits.find((x) => x.i === i), mw = this.cv ? this.cv.clientWidth : 1200; this.setState({ moon: i, mPinned: pin || (this.state.mPinned && this.state.moon === i), mx: h ? h.x : mw / 2, my: h ? h.y : 160, mw }); }
+  choose(i) { if (this.state.sel !== i) this.setState({ sel: i }); }
+  chooseMoon(i) { if (this.state.moon !== i) this.setState({ moon: i }); }
   pointer(e, tap) {
     if (!this.cv) return;
     const r = this.cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, moons = this.mhits.length > 0, list = moons ? this.mhits : this.hits;
     let best = null, bd = 1e9; for (const h of list) { const d = Math.hypot(h.x - mx, h.y - my) - (h.rad || 0); if (d < bd) { bd = d; best = h; } }
-    const near = moons ? (tap ? 30 : 16) : (tap ? 44 : 30), far = moons ? 60 : 70;
+    const near = moons ? (tap ? 30 : 16) : (tap ? 44 : 30);
     if (moons) {
-      if (best && bd < near) { if (this.state.moon !== best.i || tap) this.setState({ moon: best.i, mPinned: tap, mx: best.x, my: best.y, mw: r.width }); }
-      else if ((tap || bd > far) && this.state.moon !== null && (tap || !this.state.mPinned)) this.setState({ moon: null, mPinned: false });
+      if (best && bd < near) { if (this.state.moon !== best.i) this.setState({ moon: best.i }); }
+      else if (tap && this.state.moon !== null) this.setState({ moon: null });
     } else {
-      if (best && bd < near) { if (this.state.sel !== best.i || tap) this.setState({ sel: best.i, pinned: tap, cx: best.x, cy: best.y, cw: r.width }); }
-      else if ((tap || bd > far) && this.state.sel !== null && (tap || !this.state.pinned)) this.setState({ sel: null, pinned: false });
+      if (best && bd < near) { if (this.state.sel !== best.i) this.setState({ sel: best.i }); }
+      else if (tap && this.state.sel !== null) this.setState({ sel: null });
     }
   }
   /* ---------- galaxy ---------- */
   galaxy(g, w, h, t, e, zoom, focus, alpha) {
-    const wide = w > 420, cx = w / 2, cy = h * (wide ? .55 : .4), tilt = wide ? .52 : .7;
-    const Rg = Math.min(w * (wide ? .42 : .48), h * .42 / tilt) * (.5 + .5 * e);
+    const wide = w > 420, cx = w * (wide ? .42 : .5), cy = h * (wide ? .55 : .4), tilt = wide ? .52 : .7;
+    const Rg = Math.min(w * (wide ? .38 : .48), h * .42 / tilt) * (.5 + .5 * e);
     const rot = (this.reduced ? 0 : t * .006) + (1 - e) * 2.2, wind = WIND * (.15 + .85 * e), spread = 1 + 2.4 * (1 - e);
     const ang = (arm, d, j) => arm * ARM + wind * Math.log(d / .05) + j;
     const raw = (d, th) => [Math.cos(th + rot) * d * Rg, Math.sin(th + rot) * d * Rg * tilt];
@@ -286,10 +285,12 @@ class App {
     }
   }
   moons(d, w, h, t, alpha, horizonAt) {
-    const out = [], sc = Math.min(1.35, Math.max(.6, w / 720));
+    const out = [], sc = Math.min(1.35, Math.max(.6, w / 720)), narrow = window.innerWidth <= 760;
     MOONS.forEach((m, i) => {
       const R = Math.round(m.r * sc), bob = this.reduced ? 0 : Math.sin(t * .25 + i * 1.7) * 1.5;
-      const mx = Math.round(m.fx * w + (this.reduced ? 0 : Math.sin(t * .04 + i) * 5)), my = Math.round(Math.min(m.fy * h, horizonAt(m.fx * w) - R - 10) + bob);
+      /* On phones the skill buttons fill the top, so the moons spread across the band under them. */
+      const fx = narrow ? .1 + (m.fx - .5) / .42 * .8 : m.fx, fy = narrow ? .26 + m.fy * .6 : m.fy;
+      const mx = Math.round(fx * w + (this.reduced ? 0 : Math.sin(t * .04 + i) * 5)), my = Math.round(Math.min(fy * h, horizonAt(fx * w) - R - 10) + bob);
       const spin = this.reduced ? 0 : t * .05;
       for (let yy = -R; yy <= R; yy++) for (let xx = -R; xx <= R; xx++) {
         const d2 = xx * xx + yy * yy; if (d2 > R * R) continue;
@@ -395,7 +396,7 @@ class App {
       g.globalCompositeOperation = 'lighter';
       const sunA = sm(PH.zoom - .4, PH.zoom, s) * (1 - sm(PH.near - .2, PH.near + .3, s));
       if (sunA > 0) { const sx = w * .2, sy = h * .22, hr = h * .16; const halo = g.createRadialGradient(sx, sy, 0, sx, sy, hr); halo.addColorStop(0, rgba([255, 226, 170], .7 * sunA)); halo.addColorStop(1, 'rgba(255,170,120,0)'); g.fillStyle = halo; g.fillRect(sx - hr, sy - hr, hr * 2, hr * 2); }
-      if (mh.length) for (const m of mh) { const on = this.state.moon === m.i && liveSky, pulse = this.reduced ? .5 : (t * .5 + m.i * .3) % 1; g.strokeStyle = rgba(MOONS[m.i].col, (on ? .95 : liveSky ? .3 : 0) * (1 - pulse)); g.lineWidth = .7; g.beginPath(); g.arc(m.x, m.y, m.R + 3 + pulse * 5, 0, 7); g.stroke(); }
+      if (mh.length) for (const m of mh) { const on = this.state.moon === m.i && liveSky, pulse = this.reduced ? .5 : (t * .5 + m.i * .3) % 1; g.strokeStyle = rgba(MOONS[m.i].col, (on ? .95 : liveSky ? .3 : 0) * (1 - pulse)); g.lineWidth = .7; g.beginPath(); g.arc(m.x, m.y, m.R + 3 + pulse * 5, 0, 7); g.stroke(); if (on) { g.fillStyle = rgba(MOONS[m.i].col, .95); const bb = m.R + 7; for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { g.fillRect(m.x + sx * bb - (sx > 0 ? 3 : 0), m.y + sy * bb, 4, 1); g.fillRect(m.x + sx * bb, m.y + sy * bb - (sy > 0 ? 3 : 0), 1, 4); } } }
       g.globalCompositeOperation = 'source-over';
       if (dive > 0) {
         const rx = this.rocketX != null ? this.rocketX / 2 : w / 2, dx = rx - cx, ground = Math.abs(dx) < R ? cy + Math.sqrt(R * R - dx * dx) : -h;
@@ -418,8 +419,8 @@ class App {
     if (this.galLegend) this.galLegend.style.pointerEvents = gal > .5 ? 'auto' : 'none';
     const sk = sm(PH.near - .25, PH.near, s) * (1 - sm(PH.sky - .05, PH.sky + .15, s));
     if (this.skyUI) { this.skyUI.style.opacity = sk; this.skyUI.style.pointerEvents = sk > .5 ? 'auto' : 'none'; }
-    if (!liveGal && this.state.sel !== null) this.setState({ sel: null, pinned: false });
-    if (!liveSky && this.state.moon !== null) this.setState({ moon: null, mPinned: false });
+    if (!liveGal && this.state.sel !== null) this.setState({ sel: null });
+    if (!liveSky && this.state.moon !== null) this.setState({ moon: null });
   }
   /* ---------- the rocket and its trail ---------- */
   drawRocket(t) {
@@ -453,12 +454,9 @@ class App {
     if (this.timeline) this.timeline.querySelectorAll('[data-node]').forEach((n) => { const rr = n.getBoundingClientRect(); n.classList.toggle('lit', rr.top + 6 < engineY); });
   }
   render() {
-    const sh = this.stickyH(), cardW = 330, st = this.state;
-    const pc = this.projCard, mc = this.moonCard;
+    const st = this.state, pc = this.projCard, mc = this.moonCard;
     if (st.sel === null) pc.hidden = true; else {
-      const p = PROJECTS[st.sel], cw = st.cw || 1200;
-      let left = st.cx + 34; if (left + cardW > cw - 16) left = st.cx - 34 - cardW; left = clamp(left, 16, Math.max(16, cw - cardW - 16));
-      pc.style.left = Math.round(left) + 'px'; pc.style.top = Math.round(clamp(st.cy - 140, 12, Math.max(12, sh - 440))) + 'px';
+      const p = PROJECTS[st.sel];
       pc.setAttribute('aria-label', p.name);
       pc.querySelector('.kind').textContent = p.kind; pc.querySelector('.kind').style.color = rgba(p.col, 1);
       const img = pc.querySelector('img'); if (p.img) { img.src = p.img; img.hidden = false; } else img.hidden = true;
@@ -467,12 +465,13 @@ class App {
       pc.hidden = false;
     }
     if (st.moon === null) mc.hidden = true; else {
-      const m = MOONS[st.moon], mw = st.mw || 1200;
-      let ml = st.mx + 40; if (ml + cardW > mw - 16) ml = st.mx - 40 - cardW; ml = clamp(ml, 16, Math.max(16, mw - cardW - 16));
-      mc.style.left = Math.round(ml) + 'px'; mc.style.top = Math.round(clamp(st.my - 60, 12, Math.max(12, sh - 360))) + 'px';
+      const m = MOONS[st.moon];
       mc.setAttribute('aria-label', m.name);
       mc.querySelector('.kind').textContent = 'Moon · ' + m.kind; mc.querySelector('.kind').style.color = rgba(m.col, 1);
       mc.querySelector('h3').textContent = m.name; mc.querySelector('ul').innerHTML = m.points.map((q) => '<li>' + esc(q) + '</li>').join('');
+      /* Under the skill buttons on wide screens; the stylesheet docks it at the bottom on phones. */
+      const chips = $('moon-chips').getBoundingClientRect(), pin = this.pin.getBoundingClientRect();
+      mc.style.top = window.innerWidth > 760 ? Math.round(chips.bottom - pin.top + 18) + 'px' : '';
       mc.hidden = false;
     }
     document.querySelectorAll('.chip').forEach((b) => b.classList.toggle('on', +b.dataset.i === (b.dataset.kind === 'moon' ? st.moon : st.sel)));
@@ -480,4 +479,4 @@ class App {
 }
 
 const app = new App();
-document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => app.setState(b.dataset.close === 'moon' ? { moon: null, mPinned: false } : { sel: null, pinned: false })));
+document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => app.setState(b.dataset.close === 'moon' ? { moon: null } : { sel: null })));
