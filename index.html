@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Scholium — Cally Howell</title>
+<meta name="description" content="Cally Howell: physics and mathematics at UNC Chapel Hill. Free, open-source tools for studying, skills, and a flight log of work, study and research.">
+<meta name="theme-color" content="#08070b">
+<meta property="og:title" content="The Scholium — Cally Howell">
+<meta property="og:description" content="Tools for learning: a galaxy of open-source projects, the moons of a gas giant, and a flight log.">
+<meta property="og:image" content="img/kairos.webp">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400..600;1,400..600&amp;family=EB+Garamond:ital,wght@0,400..700;1,400..700&amp;family=Silkscreen&amp;display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<section class="home" aria-label="Cally Howell. Scholium, a definition">
+<canvas id="top-cv" class="fill" aria-hidden="true"></canvas>
+<div class="home-in">
+<span class="px" style="color:#f2c27a">Cally Howell · The Scholium</span>
+<h1 style="margin:6vh 0 0;font-weight:600;font-size:clamp(52px,6.2vw,88px);line-height:1.05;color:#fbf4e6">Scho • li • um<span style="font-size:.5em">, <i style="font-weight:700">n.</i></span></h1>
+<p style="margin:0;max-width:600px;font-weight:600;font-size:clamp(28px,3.1vw,44px);line-height:1.6;text-align:justify;color:#f4ecdc">the note after a proof that explains what just happened, or argues with it.</p>
+</div>
+<a href="#galaxy" style="position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;min-width:44px;min-height:44px;justify-content:flex-end">
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" style="animation:cue 2.4s ease-in-out infinite"><path fill="#f2c27a" d="M3 0h1v4H3zM1 3h1v1H1zM5 3h1v1H5zM2 4h1v1H2zM4 4h1v1H4zM3 5h1v1H3z"></path></svg>
+<span class="vh">Scroll to the galaxy of projects</span>
+</a>
+</section>
+
+<section id="galaxy" class="track">
+<div id="pin" class="pin">
+<canvas id="scene" class="art" role="img" aria-label="One scene that scrolls: a spiral galaxy of projects, a zoom to a banded gas giant whose moons stand for skills, then a dive through it to a rocket on the far side. Buttons list the projects and the skills."></canvas>
+
+<div id="gal-ui" style="position:absolute;inset:0;pointer-events:none">
+<div style="position:absolute;left:0;right:0;top:0;padding:28px clamp(20px,4vw,40px) 0">
+<div style="max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:20px">
+<div style="display:flex;flex-direction:column;gap:12px;max-width:34rem">
+<span class="px" style="color:#c4a24d">The Scholium · a galaxy of projects</span>
+<h2 style="margin:0;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:clamp(40px,4.6vw,60px);line-height:1.05;color:#ebe1c8">Tools for <i style="color:#c4a24d">learning</i>.</h2>
+<p style="margin:0;font-size:18px;line-height:1.55;color:#d6ccb4">I am a mathematics and physics undergraduate. I build free, open-source tools for studying: an Obsidian-esque markdown editor built for theorems and problem sets, plugins that bring handwriting and graphs to the Supernote, a planner for a whole academic year, and apps for focus and tasks.</p>
+</div>
+<p class="px" style="margin:0;color:#948b76;max-width:220px;line-height:1.7">Point at a nova or a cluster to read about it.</p>
+</div>
+</div>
+<div id="gal-legend" style="position:absolute;left:0;right:0;bottom:0;padding:0 clamp(20px,4vw,40px) 24px;pointer-events:auto">
+<div style="max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:10px">
+<div id="novae" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><span class="px" style="color:#948b76;min-width:72px">Novae</span></div>
+<div id="clusters" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><span class="px" style="color:#948b76;min-width:72px">Clusters</span></div>
+</div>
+</div>
+</div>
+
+<div id="sky-ui" style="position:absolute;left:0;right:0;top:0;padding:28px clamp(20px,4vw,40px) 0;opacity:0;pointer-events:none">
+<div style="max-width:1180px;margin:0 auto">
+<div style="display:flex;flex-direction:column;gap:12px;max-width:30rem">
+<span class="px" style="color:#e89a6a">Skills · the moons of a gas giant</span>
+<h2 style="margin:0;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:clamp(34px,3.6vw,48px);line-height:1.05;color:#fbf4e6">What I can <i style="color:#e89a6a">do</i>.</h2>
+<div id="moon-chips" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+</div>
+</div>
+</div>
+
+<div id="core-ui" style="position:absolute;left:0;right:0;bottom:8%;text-align:center;opacity:0;pointer-events:none">
+<span class="px" style="color:#ddbd5e">Through the core, out the other side</span>
+</div>
+
+<div id="proj-card" class="card" role="dialog" hidden>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+<span class="px kind"></span>
+<button class="close" type="button" aria-label="Close" data-close="proj">×</button>
+</div>
+<img alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;object-position:top;border:1px solid #2a251d;background:#0d0c0a">
+<h3 style="margin:0;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:30px;line-height:1.1;color:#ebe1c8"></h3>
+<p style="margin:0;font-size:16.5px;line-height:1.55;color:#d6ccb4"></p>
+<div class="links"></div>
+</div>
+
+<div id="moon-card" class="card" role="dialog" style="border-color:#a85a3a" hidden>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+<span class="px kind"></span>
+<button class="close" type="button" aria-label="Close" data-close="moon">×</button>
+</div>
+<h3 style="margin:0;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:30px;line-height:1.1;color:#fbf4e6"></h3>
+<ul style="margin:0;padding-left:1.1em;font-size:16.5px;line-height:1.5;color:#efe4d0;display:flex;flex-direction:column;gap:4px"></ul>
+</div>
+</div>
+</section>
+
+<section id="history" style="background:#08070b;color:#d6ccb4;position:relative">
+<header style="max-width:1100px;margin:0 auto;padding:80px clamp(20px,4vw,40px) 10px;display:flex;flex-direction:column;gap:12px;position:relative;z-index:1">
+<span class="px" style="color:#c4a24d">Flight log · work, study and research</span>
+<h2 style="margin:0;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:clamp(40px,4.4vw,58px);line-height:1.05;color:#ebe1c8">Cally Howell</h2>
+<p style="margin:0;font-size:19px;line-height:1.6;color:#d6ccb4;max-width:40rem">Double major in physics and mathematics at the University of North Carolina at Chapel Hill, class of 2029. Working toward theoretical physics.</p>
+</header>
+<div id="timeline" class="tl">
+<div id="spine" class="spine" aria-hidden="true"></div>
+<div id="paint" class="paint" aria-hidden="true"></div>
+</div>
+<div style="max-width:1100px;margin:0 auto;padding:20px clamp(20px,4vw,40px) 90px;display:flex;flex-wrap:wrap;gap:48px;position:relative;z-index:1">
+<div style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:10px;border-top:1px solid #2a251d;padding-top:18px">
+<span class="px" style="color:#c4a24d">Honours and awards</span>
+<ul style="margin:0;padding-left:1.1em;font-size:18px;line-height:1.6">
+<li>Two-time recipient, NCOBS Rufus M. Dalton Scholarship</li>
+<li>Dean’s List, UNC Chapel Hill</li>
+<li>AP Scholar with Distinction and AP Capstone</li>
+<li>Girl Scout Bronze and Silver Awards</li>
+</ul>
+</div>
+<div style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:10px;border-top:1px solid #2a251d;padding-top:18px">
+<span class="px" style="color:#c4a24d">Leadership and community</span>
+<ul style="margin:0;padding-left:1.1em;font-size:18px;line-height:1.6">
+<li>Teaching assistant and studio lead, UNC Physics</li>
+<li>Treasurer, Carolina Climbing Club</li>
+<li>Parr Ethics Ambassador</li>
+<li>Student speaker, NCOBS Unity Project</li>
+</ul>
+</div>
+</div>
+</section>
+
+<footer style="position:relative;background:#08070b;overflow:hidden;min-height:600px">
+<canvas id="bot-cv" class="fill" aria-hidden="true"></canvas>
+<div style="position:relative;max-width:1180px;margin:0 auto;padding:110px clamp(24px,4vw,40px) 300px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;color:#f4ecdc;text-shadow:0 2px 18px rgba(4,6,20,.85)">
+<span class="px" style="color:#f2c27a">Write to me</span>
+<h2 style="margin:0;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:clamp(44px,5vw,64px);line-height:1.05;color:#fbf4e6">Cally Howell</h2>
+<a href="mailto:scholium.notes@gmail.com" style="font-family:'Cormorant Garamond',serif;font-size:30px;color:#f2c27a;min-height:44px;display:inline-flex;align-items:center">scholium.notes@gmail.com</a>
+<a href="https://github.com/TheScholium" class="sc" style="font-size:20px;color:#f2c27a;min-height:44px;display:inline-flex;align-items:center">github.com/TheScholium</a>
+</div>
+</footer>
+
+<div id="rocket" aria-hidden="true" style="position:fixed;left:0;top:0;width:84px;height:364px;opacity:0;pointer-events:none;z-index:5;will-change:transform">
+<canvas id="rocket-cv" width="21" height="91" style="width:84px;height:364px;image-rendering:pixelated;display:block"></canvas>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

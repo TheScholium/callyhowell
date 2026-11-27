@@ -1,0 +1,36 @@
+/* The Scholium: Cally Howell. Colours and type from the Istari design system. */
+*{box-sizing:border-box}
+html{background:#08070b;scroll-behavior:smooth}
+body{margin:0;background:#08070b;color:#d6ccb4;font-family:'EB Garamond',Georgia,serif;-webkit-font-smoothing:antialiased}
+.home{position:relative;min-height:clamp(620px,100svh,900px);background:#08070b;overflow:hidden}
+.home-in{position:relative;min-height:clamp(620px,100svh,900px);padding:56px clamp(24px,5.5vw,80px) 0;display:flex;flex-direction:column;gap:20px;color:#f4ecdc;text-shadow:0 2px 18px rgba(4,6,20,.85)}
+.fill{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+.track{position:relative;height:calc(clamp(560px,100svh,1000px) * 6.3);background:#08070b;color:#d6ccb4}
+.pin{position:sticky;top:0;height:clamp(560px,100svh,1000px);overflow:hidden}
+.pin canvas#scene{height:100%}
+.chip[hidden],.card[hidden],img[hidden]{display:none}
+.ev h3{margin:0;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:28px;line-height:1.15;color:#ebe1c8}
+.ev .where{font-size:17px;color:#948b76}
+.ev p{margin:0;font-size:17px;line-height:1.55;color:#d6ccb4}
+.close{width:44px;height:44px;margin:-12px -14px -12px 0;background:none;border:0;color:#948b76;font-size:22px;cursor:pointer}
+.links{display:flex;gap:18px;flex-wrap:wrap;font-size:17px;font-variant:small-caps;letter-spacing:.06em}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+:focus-visible{outline:2px solid #c4a24d;outline-offset:2px}
+
+a{color:#ddbd5e;text-decoration:none}a:hover{color:#ecd07e}
+.px{font-family:'Silkscreen',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.sc{font-variant:small-caps;letter-spacing:.06em}
+.chip{font-family:'EB Garamond',Georgia,serif;font-size:17px;font-variant:small-caps;letter-spacing:.06em;min-height:44px;padding:0 14px;display:inline-flex;align-items:center;gap:9px;background:rgba(8,7,11,.55);color:#d6ccb4;border:1px solid #2a251d;border-radius:2px;cursor:pointer}
+.chip:hover,.chip:focus-visible,.chip.on{border-color:#8f7639;color:#ebe1c8;background:rgba(196,162,77,.1);outline:none}
+.art{display:block;width:100%;image-rendering:pixelated}
+.card{position:absolute;width:330px;max-width:calc(100% - 32px);box-sizing:border-box;background:rgba(13,12,10,.95);border:1px solid #8f7639;box-shadow:0 12px 40px rgba(0,0,0,.55);padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;z-index:3}
+.tl{position:relative;max-width:1100px;margin:0 auto;padding:40px clamp(20px,4vw,40px) 80px;display:flex;flex-direction:column;gap:56px}
+.spine{position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:#2a251d}
+.paint{position:absolute;top:0;left:50%;width:2px;margin-left:-1px;height:0;background:linear-gradient(#8f7639,#ddbd5e);box-shadow:0 0 12px rgba(221,189,94,.45)}
+.ev{position:relative;width:calc(50% - 64px);display:flex;flex-direction:column;gap:6px}
+.ev.l{margin-right:auto;text-align:right;align-items:flex-end}.ev.r{margin-left:auto}
+.node{position:absolute;top:8px;width:11px;height:11px;border:1px solid #3a3327;background:#08070b;transform:rotate(45deg);transition:background .4s,border-color .4s,box-shadow .4s}
+.ev.l .node{right:-70px}.ev.r .node{left:-70px}
+.node.lit{border-color:#ddbd5e;background:#c4a24d;box-shadow:0 0 14px rgba(221,189,94,.7)}
+@media (max-width:760px){.spine,.paint{left:44px}.ev,.ev.l,.ev.r{width:auto;margin-left:88px;margin-right:0;text-align:left;align-items:flex-start}.ev.l .node,.ev.r .node{left:-70px;right:auto}#gal-ui p,.gal-intro{display:none}}
+@keyframes cue{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(6px);opacity:1}}
