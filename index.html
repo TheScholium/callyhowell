@@ -17,22 +17,16 @@
 </head>
 <body>
 
-<section class="home" aria-label="Cally Howell. Scholium, a definition">
-<canvas id="top-cv" class="fill" aria-hidden="true"></canvas>
-<div class="home-in">
-<span class="px" style="color:#f2c27a">Cally Howell · The Scholium</span>
-<h1 style="margin:6vh 0 0;font-weight:600;font-size:clamp(52px,6.2vw,88px);line-height:1.05;color:#fbf4e6">Scho • li • um<span style="font-size:.5em">, <i style="font-weight:700">n.</i></span></h1>
-<p style="margin:0;max-width:600px;font-weight:600;font-size:clamp(28px,3.1vw,44px);line-height:1.6;text-align:justify;color:#f4ecdc">the note after a proof that explains what just happened, or argues with it.</p>
-</div>
-<a href="#galaxy" style="position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;min-width:44px;min-height:44px;justify-content:flex-end">
-<svg aria-hidden="true" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" style="animation:cue 2.4s ease-in-out infinite"><path fill="#f2c27a" d="M3 0h1v4H3zM1 3h1v1H1zM5 3h1v1H5zM2 4h1v1H2zM4 4h1v1H4zM3 5h1v1H3z"></path></svg>
-<span class="vh">Scroll to the galaxy of projects</span>
-</a>
-</section>
-
 <section id="galaxy" class="track">
 <div id="pin" class="pin">
 <canvas id="scene" class="art" role="img" aria-label="One scene that scrolls: a spiral galaxy of projects, a zoom to a banded gas giant whose moons stand for skills, then a dive through it to a rocket on the far side. Buttons list the projects and the skills."></canvas>
+
+<div id="home-ui" class="home-in">
+<span class="px" style="color:#c4a24d">Cally Howell · The Scholium</span>
+<h1 style="margin:6vh 0 0;font-weight:600;font-size:clamp(52px,6.2vw,88px);line-height:1.05;color:#ffffff">Scho • li • um<span style="font-size:.5em">, <i style="font-weight:700">n.</i></span></h1>
+<p style="margin:0;max-width:600px;font-weight:600;font-size:clamp(28px,3.1vw,44px);line-height:1.6;text-align:justify;color:#ffffff">the note after a proof that explains what just happened, or argues with it.</p>
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" style="position:absolute;left:50%;bottom:32px;margin-left:-7px;animation:cue 2.4s ease-in-out infinite"><path fill="#c4a24d" d="M3 0h1v4H3zM1 3h1v1H1zM5 3h1v1H5zM2 4h1v1H2zM4 4h1v1H4zM3 5h1v1H3z"></path></svg>
+</div>
 
 <div id="gal-ui" style="position:absolute;inset:0;pointer-events:none">
 <div style="position:absolute;left:0;right:0;top:0;padding:28px clamp(20px,4vw,40px) 0">
@@ -61,10 +55,6 @@
 <div id="moon-chips" style="display:flex;flex-wrap:wrap;gap:8px"></div>
 </div>
 </div>
-</div>
-
-<div id="core-ui" style="position:absolute;left:0;right:0;bottom:8%;text-align:center;opacity:0;pointer-events:none">
-<span class="px" style="color:#ddbd5e">Through the core, out the other side</span>
 </div>
 
 <div id="proj-card" class="card" role="dialog" hidden>

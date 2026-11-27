@@ -79,7 +79,7 @@ const MOONS = [
     points: ['Documentation and long-form essays for every project', 'A design system: Istari', 'Science communication'] },
 ];
 /* Scroll script, in screen heights after the scene pins: */
-const PH = { gal: 1.0, zoom: 2.1, near: 2.9, sky: 4.0, dive: 4.6, end: 5.3 };
+const PH = { home: .8, gal: 1.8, zoom: 2.9, near: 3.7, sky: 4.8, dive: 5.8, end: 6.5 };
 const ARM = 2.0944, WIND = 2.3, SOL = { d: .6, arm: 1, off: .55 };
 function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 const rgba = (c, a) => 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')';
@@ -154,14 +154,14 @@ class App {
     this.rmap = rocketMap();
     this.hits = []; this.mhits = []; this.pp = 0; this.seen = {};
     this.reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    Object.assign(this, { cv: $('scene'), track: $('galaxy'), pin: $('pin'), galUI: $('gal-ui'), galLegend: $('gal-legend'), skyUI: $('sky-ui'), coreUI: $('core-ui'),
-      history: $('history'), timeline: $('timeline'), spine: $('spine'), paint: $('paint'), rocket: $('rocket'), rcv: $('rocket-cv'), topCv: $('top-cv'), botCv: $('bot-cv'),
+    Object.assign(this, { cv: $('scene'), track: $('galaxy'), pin: $('pin'), galUI: $('gal-ui'), galLegend: $('gal-legend'), skyUI: $('sky-ui'), homeUI: $('home-ui'),
+      history: $('history'), timeline: $('timeline'), spine: $('spine'), paint: $('paint'), rocket: $('rocket'), rcv: $('rocket-cv'), botCv: $('bot-cv'),
       projCard: $('proj-card'), moonCard: $('moon-card') });
     this.build();
     this.cv.addEventListener('mousemove', (e) => this.pointer(e, false));
     this.cv.addEventListener('click', (e) => this.pointer(e, true));
     this.track.addEventListener('mouseleave', () => { const st = this.state; if ((st.sel !== null && !st.pinned) || (st.moon !== null && !st.mPinned)) this.setState({ sel: st.pinned ? st.sel : null, moon: st.mPinned ? st.moon : null }); });
-    const loop = (ms) => { const t = ms / 1000; this.drawCliffs(this.topCv, 'topSc', 3, .62, t); this.scene(t); this.drawRocket(t); this.drawCliffs(this.botCv, 'botSc', 11, .6, t); requestAnimationFrame(loop); };
+    const loop = (ms) => { const t = ms / 1000; this.scene(t); this.drawRocket(t); this.drawCliffs(this.botCv, 'botSc', 11, .6, t); requestAnimationFrame(loop); };
     requestAnimationFrame(loop);
   }
   build() {
@@ -268,19 +268,20 @@ class App {
     d.fill(0); for (let i = 3; i < d.length; i += 4) { d[i - 3] = 8; d[i - 2] = 7; d[i - 1] = 11; d[i] = 255; }
     for (const s of this.field) { const x = Math.round(s.x * (w - 1)), y = Math.round(s.y * (h - 1)), tw = twinkle && !this.reduced ? .55 + .45 * Math.sin(t * 1.1 + s.ph) : 1, v = 60 + 180 * s.a * tw, o = (y * w + x) * 4; d[o] = v; d[o + 1] = v * .96; d[o + 2] = v * .88; }
   }
-  planet(d, w, h, cx, cy, R, rot) {
+  planet(d, w, h, cx, cy, R, rot, pz = -.52) {
+    const py0 = -Math.sqrt(1 - pz * pz);
     const bs = R > 160 ? 3 : R > 50 ? 2 : 1, Lx = -.5, Ly = -.55, Lz = .67;
     const x0 = Math.max(0, Math.floor(cx - R)), x1 = Math.min(w, Math.ceil(cx + R)), y0 = Math.max(0, Math.floor(cy - R)), y1 = Math.min(h, Math.ceil(cy + R));
     for (let by = y0 - (y0 % bs); by < y1; by += bs) for (let bx = x0 - (x0 % bs); bx < x1; bx += bs) {
       const px = (bx + bs / 2 - cx) / R, py = (by + bs / 2 - cy) / R, r2 = px * px + py * py; if (r2 >= 1) continue;
       const z = Math.sqrt(1 - r2);
-      /* The pole leans away, just behind the top limb, so the belts curve along the horizon. */
-      const slat = py * -.85 + z * -.52, lon = Math.atan2(py * -.52 + z * .85, px) + rot;
+      /* The pole (0, py0, pz) leans behind the limb in view, so the belts curve along it. */
+      const slat = py * py0 + z * pz, lon = Math.atan2(py * pz - z * py0, px) + rot;
       let c = jupiter(lon, slat);
-      let k = clamp(.55 + .6 * (px * Lx + py * Ly + z * Lz), .22, 1);
+      let k = clamp(.62 + .5 * (px * Lx + py * Ly + z * Lz), .45, 1);
       k = Math.round(k * 8) / 8;
       c = [c[0] * k, c[1] * k, c[2] * k];
-      if (z < .22) c = mixc(c, LIMB, (1 - z / .22) * .75);
+      if (z < .22) c = mixc(c, LIMB, (1 - z / .22) * .45);
       for (let yy = by; yy < Math.min(h, by + bs); yy++) for (let xx = bx; xx < Math.min(w, bx + bs); xx++) { if (xx < 0 || yy < 0) continue; const o = (yy * w + xx) * 4; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; }
     }
   }
@@ -304,19 +305,6 @@ class App {
       out.push({ i, x: mx, y: my, R });
     });
     return out;
-  }
-  interior(d, w, h, t) {
-    const bs = 3;
-    for (let by = 0; by < h; by += bs) {
-      const yW = (by + bs / 2 - h * .5) / h + this.depth;
-      for (let bx = 0; bx < w; bx += bs) {
-        const n = noise(bx * .03, yW * 8 + 3), ragged = (n - .5) * .08;
-        if (yW < ragged || yW > 1 + ragged) continue;
-        const vein = noise(bx * .012 + 5, yW * 14) > .72 ? .72 : 1, c = mixc([58, 36, 24], [34, 21, 14], n) ;
-        const k = Math.floor((.8 + .2 * n) * vein * 5 + BAYER[((by / bs) & 3) * 4 + ((bx / bs) & 3)] / 16) / 5;
-        for (let yy = by; yy < Math.min(h, by + bs); yy++) for (let xx = bx; xx < Math.min(w, bx + bs); xx++) { const o = (yy * w + xx) * 4; d[o] = c[0] * k; d[o + 1] = c[1] * k; d[o + 2] = c[2] * k; }
-      }
-    }
   }
   puff(g, x, y, r, a, seed) {
     const q = 3, cx = Math.round(x / q) * q, cy = Math.round(y / q) * q, R = Math.ceil(r / q) * q;
@@ -378,64 +366,58 @@ class App {
     const W = cv.clientWidth, H = cv.clientHeight; if (W < 20 || H < 20) return;
     const w = Math.round(W / 2), h = Math.round(H / 2); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     const g = cv.getContext('2d'), s = this.scrolled();
-    let enter = 1;
-    if (!this.frameView() && this.track) { const vh = window.innerHeight || H, top = this.track.getBoundingClientRect().top; enter = clamp((vh - top) / (vh * .9), 0, 1); }
-    this.pp += (enter - this.pp) * (this.reduced ? 1 : .06);
-    const e = 1 - Math.pow(1 - this.pp, 3);
+    if (this.t0 == null) this.t0 = t;
+    /* The stars fade in when the page opens; scrolling then gathers the galaxy out of them. */
+    const starA = this.reduced ? 1 : sm(0, 2.5, t - this.t0), e = 1 - Math.pow(1 - sm(.1, PH.home, s), 3), galA = sm(.05, .45, s);
     const zl = sm(PH.gal, PH.zoom, s), near = sm(PH.zoom - .15, PH.near, s), dive = clamp((s - PH.sky) / (PH.dive - PH.sky), 0, 1), launch = clamp((s - PH.dive) / (PH.end - PH.dive), 0, 1);
-    const liveGal = s < PH.gal + .05, liveSky = s > PH.near - .05 && s < PH.sky + .05;
+    const liveGal = s > PH.home - .1 && s < PH.gal + .05, liveSky = s > PH.near - .05 && s < PH.sky + .05;
     let hits = [], mh = [];
     if (s < PH.zoom - .1) {
       g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.fillStyle = '#08070b'; g.fillRect(0, 0, w, h);
       g.globalCompositeOperation = 'lighter';
-      for (const st of this.field) { const tw = this.reduced ? 1 : .6 + .4 * Math.sin(t * 1.3 + st.ph); g.fillStyle = rgba([235, 225, 205], st.a * tw * (.3 + .7 * e)); g.fillRect(Math.round(st.x * w), Math.round(st.y * h), st.big ? 2 : 1, st.big ? 2 : 1); }
-      const zoom = Math.exp(Math.log(140) * zl * zl), alpha = 1 - sm(.55, .95, zl);
-      hits = this.projects(g, w, h, t, e, alpha, zoom, sm(0, .5, zl), liveGal);
+      for (const st of this.field) { const tw = this.reduced ? 1 : .6 + .4 * Math.sin(t * 1.3 + st.ph); g.fillStyle = rgba([235, 225, 205], st.a * tw * starA); g.fillRect(Math.round(st.x * w), Math.round(st.y * h), st.big ? 2 : 1, st.big ? 2 : 1); }
+      const zoom = Math.exp(Math.log(140) * zl * zl), alpha = galA * (1 - sm(.55, .95, zl));
+      if (alpha > 0) hits = this.projects(g, w, h, t, e, alpha, zoom, sm(0, .5, zl), liveGal);
       const warp = sm(.35, .7, zl);
       if (warp > 0) { g.globalCompositeOperation = 'lighter'; for (const st of this.warp) { const z = (st.z + t * .35 * (1 + warp * 3)) % 1, r1 = Math.pow(z, 3) * w * .9, r0 = r1 * (1 - .25 * warp); g.strokeStyle = rgba(st.c, .55 * warp * z); g.lineWidth = 1; g.beginPath(); g.moveTo(w / 2 + Math.cos(st.a) * r0, h * .45 + Math.sin(st.a) * r0); g.lineTo(w / 2 + Math.cos(st.a) * r1, h * .45 + Math.sin(st.a) * r1); g.stroke(); } g.globalCompositeOperation = 'source-over'; }
     } else {
       const img = this.buffer(g, w, h), d = img.data, rot = (this.reduced ? 0 : t * .015);
       this.sky(d, w, h, t, true);
-      if (dive < .2) {
-        const R = mix(4, w * 1.15, Math.pow(near, 2.6)), top = mix(h * .62, -h * .4, sm(0, .2, dive));
-        const cx = w * mix(.6, .5, near), cy = mix(h * .45, top + R, sm(.3, 1, near));
-        const limbY = (x) => { const dx = x - cx; return Math.abs(dx) < R ? cy - Math.sqrt(R * R - dx * dx) : h * 2; };
-        this.planet(d, w, h, cx, cy, R, rot);
-        const ma = sm(PH.near - .35, PH.near, s) * (1 - sm(0, .12, dive));
-        if (ma > 0) mh = this.moons(d, w, h, t, ma, limbY);
-      } else {
-        this.depth = dive < 1 ? mix(.5, 1.3, (dive - .2) / .8) : 1.3 + sm(.3, 1, launch) * .55;
-        const ia = sm(.16, .24, dive);
-        if (ia < 1) { const R = w * 1.15; this.planet(d, w, h, w * .5, -h * .4 + R, R, rot); }
-        this.interior(d, w, h, t);
-      }
+      /* The planet: it grows to a horizon, then the view slides down its face to the far limb. */
+      const R1 = w * 1.15, R = dive > 0 ? mix(R1, w * .8, sm(0, 1, dive)) : mix(4, R1, Math.pow(near, 2.6));
+      const yTop = h * .62, yb = dive > 0 ? mix(yTop + 2 * R1, h * .22, sm(0, 1, dive)) - sm(.3, 1, launch) * h * .6 : 0;
+      const cx = dive > 0 ? w * .5 : w * mix(.6, .5, near), cy = dive > 0 ? yb - R : mix(h * .45, yTop + R, sm(.3, 1, near));
+      const limbY = (x) => { const dx = x - cx; return Math.abs(dx) < R ? cy - Math.sqrt(R * R - dx * dx) : h * 2; };
+      this.planet(d, w, h, cx, cy, R, rot, mix(-.52, .52, sm(.25, .8, dive)));
+      const ma = sm(PH.near - .35, PH.near, s) * (1 - sm(0, .15, dive));
+      if (ma > 0) mh = this.moons(d, w, h, t, ma, limbY);
       g.putImageData(img, 0, 0);
       g.globalCompositeOperation = 'lighter';
       const sunA = sm(PH.zoom - .4, PH.zoom, s) * (1 - sm(PH.near - .2, PH.near + .3, s));
       if (sunA > 0) { const sx = w * .2, sy = h * .22, hr = h * .16; const halo = g.createRadialGradient(sx, sy, 0, sx, sy, hr); halo.addColorStop(0, rgba([255, 226, 170], .7 * sunA)); halo.addColorStop(1, 'rgba(255,170,120,0)'); g.fillStyle = halo; g.fillRect(sx - hr, sy - hr, hr * 2, hr * 2); }
       if (mh.length) for (const m of mh) { const on = this.state.moon === m.i && liveSky, pulse = this.reduced ? .5 : (t * .5 + m.i * .3) % 1; g.strokeStyle = rgba(MOONS[m.i].col, (on ? .95 : liveSky ? .3 : 0) * (1 - pulse)); g.lineWidth = .7; g.beginPath(); g.arc(m.x, m.y, m.R + 3 + pulse * 5, 0, 7); g.stroke(); }
       g.globalCompositeOperation = 'source-over';
-      if (dive >= .2) {
-        const deck = (1 - this.depth) * h + h * .5;
-        if (deck < h) {
-          const rx = this.rocketX != null ? this.rocketX / 2 : w / 2;
-          g.fillStyle = '#4a3828'; g.fillRect(Math.round(rx) - 16, Math.round(deck) - 2, 32, 4); g.fillRect(Math.round(rx) - 16, Math.round(deck), 2, 18); g.fillRect(Math.round(rx) + 14, Math.round(deck), 2, 18);
-          g.fillStyle = '#6b5a46'; for (let k = 0; k < 6; k++) g.fillRect(Math.round(rx) - 15 + k * 6, Math.round(deck) - 6, 2, 4);
-          const ign = sm(.0, .3, launch) * (dive >= 1 ? 1 : 0);
-          if (ign > 0) for (let k = 0; k < 26; k++) { const r = rng(k * 7 + 1), spreadX = (r() - .5) * w * .8 * ign, life = (t * .3 + r()) % 1; this.puff(g, rx + spreadX * life, deck + 10 + r() * 10 + life * 8, 4 + life * 18 * ign, .2 * (1 - life) * ign, k); }
+      if (dive > 0) {
+        const rx = this.rocketX != null ? this.rocketX / 2 : w / 2, dx = rx - cx, ground = Math.abs(dx) < R ? cy + Math.sqrt(R * R - dx * dx) : -h;
+        if (ground < h && ground > -40) {
+          const gy = Math.round(ground);
+          g.fillStyle = '#4a3828'; g.fillRect(Math.round(rx) - 16, gy - 2, 32, 4); g.fillRect(Math.round(rx) - 16, gy, 2, 18); g.fillRect(Math.round(rx) + 14, gy, 2, 18);
+          g.fillStyle = '#6b5a46'; for (let k = 0; k < 6; k++) g.fillRect(Math.round(rx) - 15 + k * 6, gy - 6, 2, 4);
+          const ign = sm(0, .3, launch) * (dive >= 1 ? 1 : 0);
+          if (ign > 0) for (let k = 0; k < 26; k++) { const r = rng(k * 7 + 1), spreadX = (r() - .5) * w * .8 * ign, life = (t * .3 + r()) % 1; this.puff(g, rx + spreadX * life, gy + 10 + r() * 10 + life * 8, 4 + life * 18 * ign, .2 * (1 - life) * ign, k); }
         }
-        this.groundY = deck * 2 + cv.getBoundingClientRect().top;
+        this.groundY = ground * 2 + cv.getBoundingClientRect().top;
       }
     }
     this.hits = liveGal ? hits : [];
     this.mhits = liveSky ? mh.map((m) => ({ i: m.i, x: m.x * 2, y: m.y * 2, rad: m.R * 2 })) : [];
     this.phase = { s, dive, launch };
-    const gal = 1 - sm(PH.gal, PH.gal + .25, s);
+    if (this.homeUI) { const o = 1 - sm(.08, .4, s); this.homeUI.style.opacity = o; this.homeUI.style.visibility = o > .02 ? 'visible' : 'hidden'; }
+    const gal = sm(PH.home - .25, PH.home, s) * (1 - sm(PH.gal, PH.gal + .25, s));
     if (this.galUI) { this.galUI.style.opacity = gal; this.galUI.style.visibility = gal > .02 ? 'visible' : 'hidden'; }
     if (this.galLegend) this.galLegend.style.pointerEvents = gal > .5 ? 'auto' : 'none';
     const sk = sm(PH.near - .25, PH.near, s) * (1 - sm(PH.sky - .05, PH.sky + .15, s));
     if (this.skyUI) { this.skyUI.style.opacity = sk; this.skyUI.style.pointerEvents = sk > .5 ? 'auto' : 'none'; }
-    if (this.coreUI) this.coreUI.style.opacity = sm(.3, .4, dive) * (1 - sm(.75, .85, dive));
     if (!liveGal && this.state.sel !== null) this.setState({ sel: null, pinned: false });
     if (!liveSky && this.state.moon !== null) this.setState({ moon: null, mPinned: false });
   }
@@ -452,9 +434,9 @@ class App {
     }
     const ph = this.phase || { s: this.scrolled(), dive: 0, launch: 0 }, target = vh * .3, trackR = this.track ? this.track.getBoundingClientRect() : null, histR = this.history ? this.history.getBoundingClientRect() : null;
     let engineY = -1e4, vis = 0, lit = false, shake = 0;
-    if (ph.dive > .85 && trackR && trackR.bottom > 0) {
+    if (ph.dive > .6 && this.groundY < (window.innerHeight || 900) + 40 && trackR && trackR.bottom > 0) {
       const attached = (this.groundY || 0) + 10, fly = sm(.3, 1, ph.launch);
-      engineY = mix(attached, target, fly * fly); vis = sm(.85, .92, ph.dive); lit = ph.launch > .02; shake = ph.launch > 0 && ph.launch < .4 ? 1 : 0;
+      engineY = mix(attached, target, fly * fly); vis = 1; lit = ph.launch > .02; shake = ph.launch > 0 && ph.launch < .4 ? 1 : 0;
       if (ph.launch >= 1) engineY = target;
     }
     if (histR && histR.top < vh && (ph.launch >= 1 || (trackR && trackR.bottom <= vh))) { engineY = Math.min(target, histR.bottom - 420); vis = 1; lit = true; shake = 0; }
@@ -464,7 +446,7 @@ class App {
     const g = rc.getContext('2d'); g.clearRect(0, 0, 21, 91);
     if (lit) {
       const r = rng(Math.floor(t * 24)), len = 30 + Math.floor(r() * 9);
-      for (let k = 0; k < len; k++) { const y = 39 - k, wd = Math.max(1, Math.round(1 + k * .12 + r() * 1.5)), heat = k / len, col = heat < .2 ? [255, 250, 230] : heat < .45 ? [255, 214, 140] : heat < .75 ? [214, 110, 60] : [140, 130, 120], a = heat < .75 ? .95 : .5 * (1 - heat); for (let x = -wd; x <= wd; x++) if (r() > heat * .55) { g.fillStyle = rgba(col, a); g.fillRect(10 + x, y, 1, 1); } }
+      for (let k = 0; k < len; k++) { const y = 39 - k, wd = Math.max(1, Math.round(1 + k * .12 + r() * 1.5)), heat = k / len, col = heat < .2 ? [255, 250, 230] : heat < .45 ? [255, 214, 140] : heat < .75 ? [214, 110, 60] : [196, 58, 36], a = heat < .75 ? .95 : .35 + .6 * (1 - heat); for (let x = -wd; x <= wd; x++) if (r() > heat * .55) { g.fillStyle = rgba(col, a); g.fillRect(10 + x, y, 1, 1); } }
     }
     for (const [x, y, c] of this.rmap) { g.fillStyle = c; g.fillRect(x + 4, 40 + (50 - y), 1, 1); }
     if (this.paint && spineR) this.paint.style.height = clamp(engineY - spineR.top, 0, spineR.height) + 'px';
